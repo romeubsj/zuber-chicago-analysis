@@ -64,7 +64,7 @@ def prepare_weather_data(weather_data: pd.DataFrame) -> pd.DataFrame:
         subset=["start_ts", "duration_seconds", "weather_conditions"]
     )
     frame = frame[frame["duration_seconds"] > 0]
-    frame = frame[frame["start_ts"].dt.dayofweek == 5]
+    frame = frame[frame["start_ts"].dt.day_of_week == 5]
     frame = frame[frame["weather_conditions"].isin(["Good", "Bad"])]
 
     if frame.empty:
