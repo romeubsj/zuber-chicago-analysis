@@ -114,7 +114,7 @@ pytest -q
 
 ## Tools
 
-PostgreSQL · SQL · Python · Pandas · Matplotlib · SciPy · Requests · pytest · GitHub Actions
+PostgreSQL · SQL · Python · Pandas · Matplotlib · SciPy · Requests · pytest · GitHub Actions (automated tests for analysis and scraping)
 
 ## Limitations
 
