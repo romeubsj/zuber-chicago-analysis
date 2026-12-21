@@ -112,6 +112,10 @@ The script saves summary tables and figures in reports/. Run the automated tests
 pytest -q
 ~~~
 
+## Related project
+
+See the [Vehicle Sales Data Explorer](https://github.com/romeubsj/vehicles-project) for a complementary Python, Pandas, Plotly, and Streamlit data-visualization project.
+
 ## Tools
 
 PostgreSQL · SQL · Python · Pandas · Matplotlib · SciPy · Requests · pytest · GitHub Actions (automated tests for analysis and scraping)
