@@ -74,3 +74,45 @@ def test_welch_weather_test_requires_both_groups():
 
     with pytest.raises(ValueError, match="each weather group"):
         welch_weather_test(only_good)
+
+
+
+def test_scrape_weather_normalizes_html_table(monkeypatch):
+    from src.scrape_weather import scrape_weather
+
+    html = """
+    <table>
+      <thead>
+        <tr><th>Date and time</th><th>Temperature</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>2017-11-01 01:00:00</td><td>275.7</td><td>scattered clouds</td></tr>
+        <tr><td>2017-11-01 00:00:00</td><td>276.15</td><td>broken clouds</td></tr>
+      </tbody>
+    </table>
+    """
+
+    class FakeResponse:
+        text = html
+
+        @staticmethod
+        def raise_for_status():
+            return None
+
+    monkeypatch.setattr(
+        "src.scrape_weather.requests.get",
+        lambda url, timeout: FakeResponse(),
+    )
+
+    weather = scrape_weather("https://example.test/weather.html")
+
+    assert list(weather.columns) == [
+        "record_id",
+        "ts",
+        "temperature",
+        "description",
+    ]
+    assert len(weather) == 2
+    assert weather["ts"].is_monotonic_increasing
+    assert weather["record_id"].tolist() == [1, 2]
+    assert weather["temperature"].dtype.kind in {"f", "i"}
