@@ -39,7 +39,7 @@ def test_prepare_weather_data_keeps_saturdays_and_valid_groups():
     cleaned = prepare_weather_data(sample_weather_data())
 
     assert len(cleaned) == 8
-    assert (cleaned["start_ts"].dt.dayofweek == 5).all()
+    assert (cleaned["start_ts"].dt.day_of_week == 5).all()
     assert set(cleaned["weather_conditions"]) == {"Good", "Bad"}
     assert (cleaned["duration_seconds"] > 0).all()
 
