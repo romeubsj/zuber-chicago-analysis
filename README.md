@@ -1,26 +1,30 @@
 # Chicago Taxi Market Analysis — Zuber
 
-End-to-end data analysis of Chicago taxi rides, combining SQL, exploratory data analysis, web-scraped weather records, and statistical hypothesis testing.
+End-to-end data analysis of Chicago taxi rides, combining SQL, web scraping, exploratory data analysis, and statistical hypothesis testing.
 
 > Portfolio case study built from the Zuber / Chicago taxi market project. The supplied course datasets are not included in this repository; see Data setup below.
 
 ## Business questions
 
 - Which taxi companies recorded the highest number of trips on November 15–16, 2017?
-- Which Chicago neighborhoods had the highest average number of daily drop-offs during November 2017?
+- Which Chicago neighborhoods had the highest average daily number of drop-offs during November 2017?
 - On Saturdays, does the duration of trips from the Loop to O'Hare differ between good and bad weather conditions?
 
 ## Approach
 
 **1. SQL data extraction**
 
-The queries join trips to taxi companies, neighborhoods, and hourly weather records. They extract company-level trip counts, neighborhood-level daily averages, and the Loop-to-O'Hare Saturday trip sample.
+The PostgreSQL queries join trips to taxi companies, neighborhoods, and hourly weather records. They extract company-level trip counts, neighborhood-level daily averages, and the Loop-to-O'Hare Saturday trip sample.
 
-**2. Exploratory analysis**
+**2. Weather data collection**
 
-Python and Pandas validate the exported datasets, parse timestamps, review missing values, compare distributions, and generate charts for the most active companies and drop-off neighborhoods.
+A Python scraper retrieves the hourly Chicago weather table for November 2017 and normalizes its timestamp, temperature, and description fields. The normalized records can be loaded into the SQL database as the weather_records table.
 
-**3. Hypothesis testing**
+**3. Exploratory analysis**
+
+Pandas validates the exported datasets, parses timestamps, checks missing values, compares distributions, and generates charts for the most active companies and drop-off neighborhoods.
+
+**4. Hypothesis testing**
 
 A two-sided Welch independent-samples t-test compares ride duration on Saturdays classified as GOOD or BAD. Welch's test does not assume equal population variances.
 
@@ -42,16 +46,20 @@ zuber-chicago-analysis/
 ├── sql/
 │   └── analysis_queries.sql
 ├── src/
-│   └── analyze.py
+│   ├── __init__.py
+│   ├── analyze.py
+│   └── scrape_weather.py
 ├── tests/
 │   └── test_analysis.py
+├── .github/workflows/
+│   └── tests.yml
 ├── .gitignore
 └── requirements.txt
 ~~~
 
 ## Data setup
 
-The analysis expects the three CSV files exported from the SQL work:
+The analysis expects three CSV files exported from the SQL work:
 
 | File | Expected columns |
 |---|---|
@@ -59,7 +67,15 @@ The analysis expects the three CSV files exported from the SQL work:
 | project_sql_result_04.csv | dropoff_location_name, average_trips |
 | project_sql_result_07.csv | start_ts, weather_conditions, duration_seconds |
 
-Place these files in the data/ directory. They are intentionally not committed here. Do not upload course-provided data unless redistribution is permitted.
+Place the files in the data/ directory. They are intentionally not committed here. Do not upload course-provided data unless redistribution is permitted.
+
+To reproduce the weather collection step, run:
+
+~~~bash
+python src/scrape_weather.py
+~~~
+
+This creates data/weather_records.csv. Load those records into your PostgreSQL weather_records table before running the final SQL query if you want to rebuild the trip/weather extract from the source tables.
 
 ## Run locally
 
@@ -93,13 +109,13 @@ python src/analyze.py
 The script saves summary tables and figures in reports/. Run the automated tests with:
 
 ~~~bash
-pytest
+pytest -q
 ~~~
 
 ## Tools
 
-SQL · Python · Pandas · Matplotlib · SciPy · pytest
+PostgreSQL · SQL · Python · Pandas · Matplotlib · SciPy · Requests · pytest · GitHub Actions
 
 ## Limitations
 
-The analysis describes one market and period in 2017. Weather groups are based on the source query's classification: descriptions containing “rain” or “storm” are labelled BAD, while other recorded conditions are labelled GOOD. Results should be interpreted as associations, not proof that weather alone caused a change in trip duration.
+The analysis describes one market and period in 2017. Weather groups follow the source query's classification: descriptions containing “rain” or “storm” are labelled BAD, while other recorded conditions are labelled GOOD. Results should be interpreted as associations, not proof that weather alone caused a change in trip duration.
