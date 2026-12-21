@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Local course exports (place supplied CSVs in data/ when running locally)
+data/*.csv
+
+# Generated analysis reports
+reports/tables/*.csv
+reports/figures/*.png
+reports/hypothesis_test_summary.txt
+
+# Keep report directories in version control
+!reports/.gitkeep
